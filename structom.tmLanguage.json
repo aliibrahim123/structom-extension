@@ -1,0 +1,331 @@
+{
+	"$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+	"name": "structom",
+	"scopeName": "source.structom",
+	"patterns": [
+		{ "include": "#comment" },
+		{ "include": "#declaration" },
+		{ "include": "#value" }
+	],
+	"repository": {
+		"comment": {
+			"patterns": [
+				{
+					"name": "comment.line.structom",
+					"match": "//.*$"
+				}, {
+					"name": "comment.block.structom",
+					"begin": "/\\*",
+					"end": "\\*/"
+				}
+			]
+		},
+		"number": {
+			"begin": "\\b[0-9+-]",
+			"end": "(?=,|\\}|\\]|\\s)",
+			"name": "constant.numeric.structom",
+			"patterns": [{
+				"match": "u8|u16|u32|u64|i8|i16|i32|i64|f16|f32|f64|vuint|vint|bint",
+				"name": "support.type.primitive.structom"
+			}]
+		},
+		"string": {
+			"name": "string.quoted.structom",
+			"begin": "\"",
+			"end": "\"",
+			"patterns": [{
+				"name": "constant.character.escape.structom",
+				"match": "\\\\(x[0-9A-Fa-f]{2}|u\\{[0-9A-Fa-f_]+\\}|[0nrt\"\\\\])"
+			}]
+		},
+		"tag": {
+			"name": "meta.tag.structom",
+			"begin": "\\[",
+			"beginCaptures": { 
+				"0": { "name": "punctuation.definition.tag.begin.structom" } 
+			},
+			"end": "\\]",
+			"endCaptures": { 
+				"0": { "name": "punctuation.definition.tag.end.structom" } 
+			},
+			"patterns": [{ "include": "#number" }]
+		},
+		"declaration": {
+			"patterns": [
+				{
+					"name": "meta.import.structom",
+					"begin": "\\b(import)\\b",
+					"beginCaptures": {
+						"1": { "name": "keyword.control.structom" }
+					},
+					"end": "(?=/|\\{|\\[|\\b(?!as)[a-zA-Z_])",
+					"patterns": [
+						{ "include": "#string" },
+						{
+							"name": "meta.import.as.structom",
+							"match": "(as)\\s+([a-zA-Z_][a-zA-Z0-9_-]*)",
+							"captures": {
+								"1": { "name": "keyword.control.structom" },
+								"2": { "name": "entity.name.namespace.structom" }
+							}
+						}
+					]
+				}, {
+					"name": "meta.declaration.struct.structom",
+					"begin": "\\b(struct)\\s+([a-zA-Z_][a-zA-Z0-9_-]*)",
+					"beginCaptures": {
+						"1": { "name": "storage.type.struct.structom" },
+						"2": { "name": "entity.name.type.struct.structom" }
+					},
+					"end": "\\}",
+					"endCaptures": {
+						"0": { "name": "punctuation.definition.end.structom" }
+					},
+					"patterns": [
+						{ "include": "#tag" },
+						{ "include": "#comment" },
+						{ "include": "#struct-body" }
+					]
+				}, {
+					"name": "meta.declaration.enum.structom",
+					"begin": "\\b(enum)\\s+([a-zA-Z_][a-zA-Z0-9_-]*)",
+					"beginCaptures": {
+						"1": { "name": "storage.type.enum.structom" },
+						"2": { "name": "entity.name.type.enum.structom" }
+					},
+					"end": "\\}",
+					"endCaptures": {
+						"0": { "name": "punctuation.definition.end.structom" }
+					},
+					"patterns": [
+						{ "include": "#tag" },
+						{ "include": "#comment" },
+						{ "include": "#enum-body" }
+					]
+				}
+			]
+		},
+		"fields": {
+			"patterns": [
+				{ "include": "#comment" },
+				{ "include": "#tag"},
+				{ 
+					"name": "variable.object.property.structom",
+					"match": "\\b([a-zA-Z_][a-zA-Z0-9_-]*)\\b"
+				},
+				{ "include": "#string" },
+				{
+					"begin": "(\\?)?(:)",
+					"beginCaptures": {
+						"1": { "name": "punctuation.optional.structom" },
+						"2": { "name": "punctuation.separator.key-value.structom" }
+					},
+					"end": "(?=\\}|,)",
+					"patterns": [
+						{ "include": "#comment" },
+						{ "include": "#type-annotation" }
+					]
+				}, { 
+					"name": "punctuation.separator.structom",
+					"match": "," 
+				}
+			]
+		},
+		"struct-body": {
+			"name": "meta.block.struct.structom",
+			"begin": "\\{",
+			"end": "(?=\\})",
+			"patterns": [{ "include": "#fields" }]
+		},
+		"ananymous-declaration": {
+			"patterns": [
+				{
+					"name": "meta.declaration.struct.internal.structom",
+					"begin": "\\b(struct)",
+					"beginCaptures": {
+						"1": { "name": "storage.type.struct.structom" }
+					},
+					"end": "\\}",
+					"endCaptures": {
+						"0": { "name": "punctuation.definition.end.structom" }
+					},
+					"patterns": [
+						{ "include": "#comment" },
+						{ "include": "#struct-body" }
+					]	
+				},{
+					"name": "meta.declaration.enum.internal.structom",
+					"begin": "\\b(enum)",
+					"beginCaptures": {
+						"1": { "name": "storage.type.enum.structom" }
+					},
+					"end": "\\}",
+					"endCaptures": {
+						"0": { "name": "punctuation.definition.end.structom" }
+					},
+					"patterns": [
+						{ "include": "#comment" },
+						{ "include": "#enum-body" }
+					]	
+				}
+			]
+		},
+		"enum-body": {
+			"name": "meta.block.enum.structom",
+			"begin": "\\{",
+			"beginCaptures": {
+				"0": { "name": "punctuation.definition.begin.structom" }
+			},
+			"end": "(?=\\})",
+			"endCaptures": {
+				"0": { "name": "punctuation.definition.end.structom" }
+			},
+			"patterns": [
+				{ "include": "#comment" },
+				{ "include": "#tag"},
+				{
+					"name": "entity.name.type.structom",
+					"match": "\\b([a-zA-Z_][a-zA-Z0-9_-]*)\\b"
+				},
+				{ 
+					"name": "meta.block.struct.structom",
+					"begin": "\\{",
+					"beginCaptures": {
+						"0": { "name": "punctuation.definition.start.structom" }
+					},
+					"end": "\\}",
+					"endCaptures": {
+						"0": { "name": "punctuation.definition.end.structom" }
+					},
+					"patterns": [{ "include": "#fields" }]
+				},
+				{ 
+					"name": "punctuation.separator.structom",
+					"match": "," 
+				}
+			]
+		},
+		"type-annotation": {
+			"patterns": [
+				{
+					"name": "meta.metadata.structom",
+					"begin": "(@)([a-zA-Z_][a-zA-Z0-9_-]*)\\s*(\\()",
+					"beginCaptures": {
+						"1": { "name": "punctuation.definition.metadata.structom" },
+						"2": { "name": "entity.name.function.metadata.structom" },
+						"4": { "name": "punctuation.parameters.start.structom" }
+					},
+					"patterns": [{ "include": "#string" }],
+					"end": "\\)",
+					"endCaptures": {
+						"0": { "name": "punctuation.parameters.end.structom" }
+					}
+				}, {
+					"name": "support.type.primitive.structom",
+					"match": "\\b(any|bool|u8|u16|u32|u64|i8|i16|i32|i64|f32|f64|vuint|vint|bint|str|arr|map|uuid|inst|instN|dur)\\b"
+				}, {
+					"name": "entity.name.type.structom",
+					"match": "\\b[a-zA-Z_][a-zA-Z0-9_-]*\\b"
+				}, {
+					"begin": "<",
+					"beginCaptures": { 
+						"0": { "name":"punctuation.typeparameters.start.structom" }
+					},
+					"patterns": [
+						{ "include": "#type-annotation" },
+						{
+							"name": "punctuation.separator.structom",
+							"match": ","
+						}
+					],
+					"end": ">",
+					"endCaptures": { 
+						"0": { "name":"punctuation.typeparameters.end.structom" }
+					}
+				}, {
+					"name": "punctuation.accessor.structom",
+					"match": "\\."
+				}, 
+				{ "include": "#ananymous-declaration" }
+			]
+		},
+		"value": {
+			"patterns": [
+				{ "include": "#comment" },
+				{ "include": "#number" },
+				{ "include": "#string" },
+				{
+					"name": "constant.language.structom",
+					"match": "\\b(true|false|nan|inf)\\b",
+					"captures": {
+						
+					}
+				},
+				{ "include": "#type-annotation" },
+				{ "include": "#map-body" },
+				{ "include": "#array-body" }
+			]
+		},
+		"map-body": {
+			"name": "meta.block.map.structom",
+			"begin": "\\{",
+			"beginCaptures": {
+				"0": { "name": "punctuation.definition.map.begin.structom" }
+			},
+			"end": "\\}",
+			"endCaptures": {
+				"0": { "name": "punctuation.definition.map.end.structom" }
+			},
+			"patterns": [
+				{ "include": "#comment" },
+				{ 
+					"name": "variable.object.property.structom",
+					"match": "\\b([a-zA-Z_][a-zA-Z0-9_-]*)\\b"
+				},
+				{ "include": "#string" },
+				{
+					"name": "meta.key.computed.structom",
+					"begin": "\\[",
+					"beginCaptures": { 
+						"0": { "name": "punctuation.tag.begin.structom" }
+					},
+					"patterns": [{ "include": "#value" }],
+					"end": "\\]",
+					"endCaptures": { 
+						"0": { "name": "punctuation.tag.end.structom" }
+					}
+				},
+				{
+					"begin": ":",
+					"beginCaptures": {
+						"0": { "name": "punctuation.separator.key-value.structom" }
+					},
+					"end": "(?=\\}|,)",
+					"patterns": [{ "include": "#value" }]
+				}, { 
+					"name": "punctuation.separator.structom",
+					"match": "," 
+				}
+			]
+		},
+		"array-body": {
+			"name": "meta.block.array.structom",
+			"begin": "\\[",
+			"beginCaptures": {
+				"0": { "name": "punctuation.definition.array.begin.structom" }
+			},
+			"end": "\\]",
+			"endCaptures": {
+				"0": { "name": "punctuation.definition.array.end.structom" }
+			},
+			"patterns": [
+				{ "include": "#value" },
+				{ 
+					"name": "punctuation.separator.structom",
+					"match": "," 
+				}
+			]
+		}
+
+	}
+}

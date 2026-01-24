@@ -1,0 +1,30 @@
+{
+	"name": "structom",
+	"displayName": "structom",
+	"description": "Language support for structom",
+	"version": "0.0.1",
+	"type": "module",
+	"engines": {
+		"vscode": "^1.70.0"
+	},
+	"categories": [
+		"Programming Languages"
+	],
+	"contributes": {
+		"languages": [{
+			"id": "structom",
+			"aliases": ["structom", "stom"],
+			"extensions": [".stom", ".stomd"],
+			"configuration": "./language.json"
+		}],
+		"grammars": [{
+			"language": "structom",
+			"scopeName": "source.structom",
+			"path": "./structom.tmLanguage.json"
+		}],
+		"snippets": [{
+			"language": "structom",
+			"path": "./snippets.json"
+		}]
+	}
+}
