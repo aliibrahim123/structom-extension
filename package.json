@@ -26,5 +26,9 @@
 			"language": "structom",
 			"path": "./snippets.json"
 		}]
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/aliibrahim123/structom-extension.git"
 	}
 }
